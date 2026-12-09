@@ -1,4 +1,4 @@
-// Wygenerowane przez scripts/gen_webapp_params.py - nie edytuj recznie.
+// lista rejestrow z SU900Parameters
 const PARAMS = [
  {
   "code": "F0-00",

@@ -7,7 +7,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="params.js"></script>
 <style>
-  /* Kolory z motywu Telegrama, z prostymi wartosciami zapasowymi poza Telegramem. */
+  /* kolory z motywu telegrama */
   body { font-family: sans-serif; margin: 12px;
          background: var(--tg-theme-bg-color, #fff); color: var(--tg-theme-text-color, #000); }
   table { border-collapse: collapse; width: 100%; }
@@ -29,14 +29,11 @@
 <p><small>wersja 3</small></p>
 
 <script>
-// Poza Telegramem (lub bez jego skryptu) strona nadal pokazuje liste rejestrow.
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) tg.ready();
 const info = document.getElementById("info");
-// Komunikat widoczny od razu (pole info jest pod dluga tabela).
 const say = (text) => (tg && tg.isVersionAtLeast("6.2") ? tg.showAlert(text) : alert(text));
 
-// Lista rejestrow: kod, nazwa, pole na wartosc, dopuszczalny zakres.
 const list = document.getElementById("list");
 for (const p of PARAMS) {
   const row = list.insertRow();
@@ -52,7 +49,6 @@ for (const p of PARAMS) {
   input.setAttribute("aria-label", p.code + " " + p.name);
   row.insertCell().appendChild(input);
 
-  // Gorna granica parametrow zaleznych moze byc nizsza - ostatecznie sprawdza ESP32.
   const range = row.insertCell();
   range.className = "range";
   range.textContent = p.min + " … " + p.max + (p.unit ? " " + p.unit : "") + (p.dependent ? " *" : "");
@@ -61,9 +57,9 @@ for (const p of PARAMS) {
 document.getElementById("form").addEventListener("submit", (event) => {
   event.preventDefault();
   const form = event.target;
-  if (!form.reportValidity()) return;  // Zakres i format sprawdzane przez przegladarke.
+  if (!form.reportValidity()) return;
 
-  // Te same komendy co w czacie, jedna na linie; puste pola sa pomijane.
+  // te same komendy co w czacie, po jednej w linii
   const lines = [...form.elements]
     .filter((el) => el.tagName === "INPUT" && el.value !== "")
     .map((el) => "SET " + el.name + " " + el.value);
@@ -72,20 +68,17 @@ document.getElementById("form").addEventListener("submit", (event) => {
     return;
   }
 
-  // sendData dziala tylko w Mini App otwartej przyciskiem klawiatury w czacie z botem.
-  // Telegram wysyla dane jako zalogowany uzytkownik - ESP32 sprawdza, czy to uprawniony czat.
   if (!tg || tg.platform === "unknown") {
-    // Poza Telegramem (np. zwykla przegladarka) platform ma wartosc "unknown".
     info.textContent = "Do wysłania:\n" + lines.join("\n");
     say("Strona otwarta poza Telegramem - nie można wysłać. Otwórz ją przyciskiem „Rejestry” w czacie z botem.");
     return;
   }
   if (tg.initData) {
-    // initData jest puste tylko przy otwarciu z przycisku klawiatury; niepuste = link,
+    // sendData dziala tylko z przycisku klawiatury, wtedy initData jest puste
     say("Strona otwarta nie z przycisku klawiatury - Telegram nie pozwala wtedy wysłać danych. ");
     return;
   }
-  tg.sendData(lines.join("\n"));  // Zamyka Mini App, wynik przychodzi w czacie.
+  tg.sendData(lines.join("\n"));
 });
 </script>
 </body>
