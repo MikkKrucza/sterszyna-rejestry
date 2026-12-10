@@ -22,11 +22,12 @@
 <body>
 <h3>Rejestry falownika</h3>
 <form id="form">
+  <p>Slave: <select id="slave"><option>1</option><option>2</option></select></p>
   <table id="list"></table>
   <button type="submit">Wyślij</button>
 </form>
 <p id="info">* górna granica zależy od innego parametru.</p>
-<p><small>wersja 3</small></p>
+<p><small>wersja 4</small></p>
 
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -62,7 +63,7 @@ document.getElementById("form").addEventListener("submit", (event) => {
   // te same komendy co w czacie, po jednej w linii
   const lines = [...form.elements]
     .filter((el) => el.tagName === "INPUT" && el.value !== "")
-    .map((el) => "SET " + el.name + " " + el.value);
+    .map((el) => "SET " + el.name + " " + el.value + " " + form.slave.value);
   if (lines.length === 0) {
     say("Wpisz przynajmniej jedną wartość.");
     return;
